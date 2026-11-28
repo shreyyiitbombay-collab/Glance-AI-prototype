@@ -2090,13 +2090,17 @@ const ACT={
   closeSheet:()=>closeSheet(),
   privTgl:()=>{if(S.privacy==="off")ACT.privSet({p:"on"});else ACT.privSet({p:"off"})},
   privSet:d=>{
-    if(d.p==="off"&&S.privacy!=="off"&&!S.privacyConfirmed){
-      openDialog(`<h3>Show you on the lock screen?</h3><p>Anyone who sees your lock screen will see you.</p>
-      <div class="row" style="gap:8px"><button class="btn" type="button" data-act="dlgCancel">Cancel</button><button class="btn primary" type="button" data-act="dlgOff">Show me</button></div>`);
-      return;
-    }
-    S.privacy=d.p;S.snapKey=null;renderSettings();syncSeg();updatePrivChip();toast(d.p==="off"?"Private lock screen off. It can show you.":"Private lock screen on. Your photo stays off it.");
+    S.privacy=d.p;S.snapKey=null;
+    if(d.p==="off")S.privacyConfirmed=true;
+    renderSettings();syncSeg();updatePrivChip();
+    const off=d.p==="off";
+    openDialog(`<h3>${off?"Private lock screen is off":"Private lock screen is on"}</h3>
+      <p>${off?"Your photo wearing the outfit can now show on the lock screen. Anyone who sees your phone sees you.":"Your photo stays off the lock screen. It shows only the outfit."}</p>
+      <div class="stack" style="gap:8px"><button class="btn primary" type="button" data-act="privSeeLock">See my lock screen</button>
+      <button class="btn" type="button" data-act="${off?"privBackOn":"dlgCancel"}">${off?"Turn private back on":"Stay here"}</button></div>`);
   },
+  privSeeLock:()=>{closeDialog();S.snapKey=null;show("lock");renderLock();renderHome();updatePanel()},
+  privBackOn:()=>{S.privacy="on";S.snapKey=null;renderSettings();syncSeg();updatePrivChip();openDialog(`<h3>Private lock screen is on</h3><p>Your photo stays off the lock screen. It shows only the outfit.</p><div class="stack" style="gap:8px"><button class="btn primary" type="button" data-act="privSeeLock">See my lock screen</button><button class="btn" type="button" data-act="dlgCancel">Stay here</button></div>`)},
   dlgCancel:()=>closeDialog(),
   dlgOff:()=>{S.privacyConfirmed=true;S.privacy="off";S.snapKey=null;closeDialog();renderSettings();syncSeg();updatePrivChip();toast("Private lock screen off. It can show you.")},
   catTgl:d=>{S.hiddenCats[d.c]=!S.hiddenCats[d.c];renderSettings();toast(S.hiddenCats[d.c]?"Hidden: "+d.c+" looks won't show on lock":"Shown again: "+d.c)},
